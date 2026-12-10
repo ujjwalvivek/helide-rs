@@ -68,36 +68,35 @@ def icon(colors: dict, frame: bool) -> str:
     )
 
 
-# The glyph: the mark drawn on a pixel grid, "#" is ink. At panel sizes the smooth mark blurs,
-# so the glyph is pixel art, crisp at 22 px and multiples: crossed ends, the loop and its bar.
+# The glyph: the mark drawn on a pixel grid inside a 1 px frame, "#" is ink. At panel sizes the
+# smooth mark blurs, so the glyph is pixel art, crisp at 22 px and multiples.
 GLYPH = [
-    "..###....###..",
-    "...###..###...",
-    "....######....",
-    "...###..###...",
-    "..###....###..",
-    ".###......###.",
-    "###........###",
-    "##..........##",
-    "##############",
-    "##############",
-    "##..........##",
-    "###........###",
-    ".###......###.",
-    "..###....###..",
-    "...###..###...",
-    "....######....",
-    "...###..###...",
-    "..###....###..",
+    "##....##",
+    ".##..##.",
+    "..####..",
+    ".##..##.",
+    "##....##",
+    "##....##",
+    "########",
+    "########",
+    "##....##",
+    "##....##",
+    ".##..##.",
+    "..####..",
+    ".##..##.",
+    "##....##",
 ]
 
 
 def glyph() -> str:
-    """The mark alone in one colour, no background, for monochrome icon themes: 14x18 pixels
-    centred in a 22 px box (as tall as YAMIS-style panel icons, which fill 84% of theirs). It
-    follows the desktop's colour scheme (KDE's ColorScheme-Text), green where nothing sets one."""
-    left = (22 - len(GLYPH[0])) // 2
-    top = (22 - len(GLYPH)) // 2
+    """The framed icon in one colour, for monochrome icon themes: an 18 px square outline, its
+    middle left empty, with the mark inside, in a 22 px box (the square fills 84% of it, like
+    YAMIS-style panel icons). It follows the desktop's colour scheme (KDE's ColorScheme-Text),
+    green where nothing sets one."""
+    size, at = 18, 2
+    frame = f"M{at} {at}h{size}v{size}h-{size}zM{at + 1} {at + 1}v{size - 2}h{size - 2}v-{size - 2}z"
+    left = at + (size - len(GLYPH[0])) // 2
+    top = at + (size - len(GLYPH)) // 2
     pixels = "".join(
         f"M{x + left} {y + top}h1v1h-1z"
         for y, row in enumerate(GLYPH)
@@ -108,7 +107,7 @@ def glyph() -> str:
         '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">\n'
         '  <style id="current-color-scheme" type="text/css">'
         f'.ColorScheme-Text {{color:{VARIANTS["green"]["ink"]}}}</style>\n'
-        f'  <path class="ColorScheme-Text" fill="currentColor" d="{pixels}"/>\n'
+        f'  <path class="ColorScheme-Text" fill="currentColor" d="{frame}{pixels}"/>\n'
         "</svg>\n"
     )
 
