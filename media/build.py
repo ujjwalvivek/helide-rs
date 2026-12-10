@@ -68,17 +68,46 @@ def icon(colors: dict, frame: bool) -> str:
     )
 
 
+# The glyph's cut-out mark, drawn on the pixel grid of an 18 px square: "#" is cut out. At
+# panel sizes the smooth mark blurs, so the glyph is pixel art, crisp at 22 px and multiples.
+GLYPH = [
+    "..................",
+    "..................",
+    ".....##....##.....",
+    "......##..##......",
+    ".......####.......",
+    "......##..##......",
+    ".....##....##.....",
+    ".....##....##.....",
+    ".....########.....",
+    ".....########.....",
+    ".....##....##.....",
+    ".....##....##.....",
+    "......##..##......",
+    ".......####.......",
+    "......##..##......",
+    ".....##....##.....",
+    "..................",
+    "..................",
+]
+
+
 def glyph() -> str:
-    """The mark alone in one colour, no background: for monochrome icon themes. It follows the
-    desktop's colour scheme (KDE's ColorScheme-Text), green where nothing sets one."""
+    """The frameless icon in one colour, for monochrome icon themes: a solid square with the
+    mark cut out, in a 22 px box (the square fills 84% of it, like YAMIS-style panel icons). It
+    follows the desktop's colour scheme (KDE's ColorScheme-Text), green where nothing sets one."""
+    holes = "".join(
+        f"M{x + 2} {y + 2}h1v1h-1z"
+        for y, row in enumerate(GLYPH)
+        for x, cell in enumerate(row)
+        if cell == "#"
+    )
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">\n'
         '  <style id="current-color-scheme" type="text/css">'
         f'.ColorScheme-Text {{color:{VARIANTS["green"]["ink"]}}}</style>\n'
-        '  <g transform="translate(32, 32) rotate(-45) scale(2.5)">\n'
-        '    <path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" '
-        f'clip-rule="evenodd" transform="translate(-12, -12)" d="{MARK}"/>\n'
-        "  </g>\n"
+        '  <path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" '
+        f'd="M2 2h18v18h-18z{holes}"/>\n'
         "</svg>\n"
     )
 
