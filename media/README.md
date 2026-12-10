@@ -14,7 +14,7 @@ letters cell by cell, so the two always match.
 | svg/helide-mark.svg | Without the frame, filling the square, for places that round corners themselves (iOS, web app icons) |
 | svg/helide-wordmark.svg | Wordmark for dark backgrounds, transparent |
 | svg/helide-wordmark-light.svg | Wordmark for light backgrounds, transparent |
-| svg/helide-glyph.svg | One-colour icon for monochrome icon themes: a solid square with the mark cut out, pixel art in a 22 px box so it stays crisp in panels; takes the desktop's text colour (KDE ColorScheme-Text), green elsewhere |
+| svg/helide-glyph.svg | One-colour icon for monochrome icon themes: the mark alone, no background, pixel art in a 22 px box so it stays crisp in panels; takes the desktop's text colour (KDE ColorScheme-Text), green elsewhere |
 | svg/helide-amethyst*.svg | The same set in datacenter's amethyst colours |
 | png/helide-{16..1024}.png | The main icon at the usual sizes |
 | png/helide-mark-{180,512,1024}.png | The frameless icon (180 is the iOS home screen size) |

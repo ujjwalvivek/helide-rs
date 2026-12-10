@@ -68,36 +68,38 @@ def icon(colors: dict, frame: bool) -> str:
     )
 
 
-# The glyph's cut-out mark, drawn on the pixel grid of an 18 px square: "#" is cut out. At
-# panel sizes the smooth mark blurs, so the glyph is pixel art, crisp at 22 px and multiples.
+# The glyph: the mark drawn on a pixel grid, "#" is ink. At panel sizes the smooth mark blurs,
+# so the glyph is pixel art, crisp at 22 px and multiples: crossed ends, the loop and its bar.
 GLYPH = [
-    "..................",
-    "..................",
-    ".....##....##.....",
-    "......##..##......",
-    ".......####.......",
-    "......##..##......",
-    ".....##....##.....",
-    ".....##....##.....",
-    ".....########.....",
-    ".....########.....",
-    ".....##....##.....",
-    ".....##....##.....",
-    "......##..##......",
-    ".......####.......",
-    "......##..##......",
-    ".....##....##.....",
-    "..................",
-    "..................",
+    "..###....###..",
+    "...###..###...",
+    "....######....",
+    "...###..###...",
+    "..###....###..",
+    ".###......###.",
+    "###........###",
+    "##..........##",
+    "##############",
+    "##############",
+    "##..........##",
+    "###........###",
+    ".###......###.",
+    "..###....###..",
+    "...###..###...",
+    "....######....",
+    "...###..###...",
+    "..###....###..",
 ]
 
 
 def glyph() -> str:
-    """The frameless icon in one colour, for monochrome icon themes: a solid square with the
-    mark cut out, in a 22 px box (the square fills 84% of it, like YAMIS-style panel icons). It
+    """The mark alone in one colour, no background, for monochrome icon themes: 14x18 pixels
+    centred in a 22 px box (as tall as YAMIS-style panel icons, which fill 84% of theirs). It
     follows the desktop's colour scheme (KDE's ColorScheme-Text), green where nothing sets one."""
-    holes = "".join(
-        f"M{x + 2} {y + 2}h1v1h-1z"
+    left = (22 - len(GLYPH[0])) // 2
+    top = (22 - len(GLYPH)) // 2
+    pixels = "".join(
+        f"M{x + left} {y + top}h1v1h-1z"
         for y, row in enumerate(GLYPH)
         for x, cell in enumerate(row)
         if cell == "#"
@@ -106,8 +108,7 @@ def glyph() -> str:
         '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">\n'
         '  <style id="current-color-scheme" type="text/css">'
         f'.ColorScheme-Text {{color:{VARIANTS["green"]["ink"]}}}</style>\n'
-        '  <path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" '
-        f'd="M2 2h18v18h-18z{holes}"/>\n'
+        f'  <path class="ColorScheme-Text" fill="currentColor" d="{pixels}"/>\n'
         "</svg>\n"
     )
 
