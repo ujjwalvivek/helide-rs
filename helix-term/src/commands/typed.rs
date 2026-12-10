@@ -3048,6 +3048,57 @@ fn rewrite(cx: &mut compositor::Context, args: Args, event: PromptEvent) -> anyh
     Ok(())
 }
 
+fn unwrapmd(cx: &mut compositor::Context, _args: Args, event: PromptEvent) -> anyhow::Result<()> {
+    if event != PromptEvent::Validate {
+        return Ok(());
+    }
+
+    let (view, doc) = current!(cx.editor);
+    let line_ending = doc.line_ending.as_str();
+    let old = doc.text().clone();
+    let selection = doc.selection(view.id).clone();
+    let selected = selection.ranges().iter().any(|range| range.len() > 1);
+
+    let mut new = old.clone();
+    if selected {
+        let text = old.slice(..);
+        let changes = selection
+            .ranges()
+            .iter()
+            .filter(|range| range.len() > 1)
+            .map(|range| {
+                let original = range.fragment(text);
+                let mut output = crate::unwrap_md::unwrap(&original, line_ending);
+                if original.ends_with('\n') {
+                    output.push_str(line_ending);
+                }
+                (range.from(), range.to(), Some(output.into()))
+            });
+        Transaction::change(&old, changes).apply(&mut new);
+    } else {
+        if doc.language_name() != Some("markdown") {
+            bail!("Not a Markdown file: select the text to unwrap first");
+        }
+        let mut output = crate::unwrap_md::unwrap(&old.to_string(), line_ending);
+        if old.len_chars() > 0 && old.char(old.len_chars() - 1) == '\n' {
+            output.push_str(line_ending);
+        }
+        new = Rope::from_str(&output);
+    }
+
+    if new == old {
+        cx.editor.set_status("Nothing to unwrap");
+        return Ok(());
+    }
+    let (before, after) = (old.len_lines(), new.len_lines());
+    let transaction = helix_core::diff::compare_ropes(&old, &new);
+    doc.apply(&transaction, view.id);
+    doc.append_changes_to_history(view);
+    cx.editor
+        .set_status(format!("Unwrapped {before} lines into {after} (u undoes)"));
+    Ok(())
+}
+
 fn ask(cx: &mut compositor::Context, args: Args, event: PromptEvent) -> anyhow::Result<()> {
     if event != PromptEvent::Validate {
         return Ok(());
@@ -4715,6 +4766,19 @@ pub const TYPABLE_COMMAND_LIST: &[TypableCommand] = &[
         signature: Signature {
             positionals: (0, None),
             raw_after: Some(0),
+            ..Signature::DEFAULT
+        },
+    },
+    TypableCommand {
+        name: "unwrapmd",
+        aliases: &["unwrap-md"],
+        doc: "Join soft-wrapped Markdown prose onto one line per paragraph, in each selection, or \
+              in the whole file when nothing is selected. Code, headings, lists, quotes and \
+              tables keep their lines.",
+        fun: unwrapmd,
+        completer: CommandCompleter::none(),
+        signature: Signature {
+            positionals: (0, Some(0)),
             ..Signature::DEFAULT
         },
     },

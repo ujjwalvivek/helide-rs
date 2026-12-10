@@ -17,6 +17,7 @@ pub mod mcp;
 pub mod history;
 pub mod model;
 pub mod ui;
+pub mod unwrap_md;
 pub mod watch;
 
 #[cfg(not(windows))]

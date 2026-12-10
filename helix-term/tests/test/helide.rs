@@ -214,3 +214,69 @@ async fn file_tree_opens_in_new_tab() -> anyhow::Result<()> {
 
     Ok(())
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn unwrapmd_joins_prose_in_the_file_or_the_selection() -> anyhow::Result<()> {
+    let file = tempfile::Builder::new().suffix(".md").tempfile()?;
+    std::fs::write(
+        file.path(),
+        "# Title\none\ntwo\n\n- item\n  more\n\n```\na\nb\n```\nlast\nline\n",
+    )?;
+    let text = |app: &Application| {
+        let (_, doc) = current_ref!(app.editor);
+        doc.text().to_string()
+    };
+
+    let mut app = helpers::AppBuilder::new()
+        .with_file(file.path(), None)
+        .build()?;
+    test_key_sequences(
+        &mut app,
+        vec![
+            // Nothing selected: the whole Markdown file, as one undoable change.
+            (
+                Some(":unwrapmd<ret>"),
+                Some(&|app| {
+                    assert_eq!(
+                        text(app),
+                        "# Title\none two\n\n- item more\n\n```\na\nb\n```\nlast line\n"
+                    );
+                }),
+            ),
+            (
+                Some("u"),
+                Some(&|app| assert!(text(app).starts_with("# Title\none\ntwo\n"))),
+            ),
+            // A selection: only the selected lines.
+            (
+                Some("jxx:unwrapmd<ret>"),
+                Some(&|app| {
+                    assert!(text(app).starts_with("# Title\none two\n\n- item\n  more\n"));
+                    assert!(text(app).ends_with("last\nline\n"));
+                }),
+            ),
+        ],
+        false,
+    )
+    .await?;
+
+    // Outside Markdown it needs a selection.
+    let code = tempfile::Builder::new().suffix(".rs").tempfile()?;
+    std::fs::write(code.path(), "a\nb\n")?;
+    test_key_sequence(
+        &mut helpers::AppBuilder::new()
+            .with_file(code.path(), None)
+            .build()?,
+        Some(":unwrapmd<ret>"),
+        Some(&|app| {
+            assert_eq!(text(app), "a\nb\n");
+            assert!(app
+                .editor
+                .get_status()
+                .is_some_and(|(msg, _)| msg.contains("Not a Markdown file")));
+        }),
+        false,
+    )
+    .await?;
+    Ok(())
+}
