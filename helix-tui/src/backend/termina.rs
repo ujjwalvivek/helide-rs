@@ -99,6 +99,7 @@ impl TerminaBackend {
 
         let mut capabilities = Capabilities::default();
         let mut original_background_color = None;
+        let mut original_foreground_color: Option<RgbColor> = None;
         let start = Instant::now();
 
         // HACK: emitting OSC11 / OSC111 seems to break SGR and cause flickering in tmux.
@@ -120,7 +121,7 @@ impl TerminaBackend {
         // If we only receive the device attributes then we know it is not.
         write!(
             terminal,
-            "{}{}{}{}{}{}{}{}",
+            "{}{}{}{}{}{}{}{}{}",
             // Synchronized output
             Csi::Mode(csi::Mode::QueryDecPrivateMode(csi::DecPrivateMode::Code(
                 csi::DecPrivateModeCode::SynchronizedOutput
@@ -135,6 +136,11 @@ impl TerminaBackend {
             Csi::Sgr(csi::Sgr::Reset),
             Osc::ChangeDynamicColors(
                 osc::DynamicColorNumber::TextBackgroundColor,
+                vec![osc::ColorOrQuery::Query]
+            ),
+            // helide: the foreground too, for the terminal panel's colour answers.
+            Osc::ChangeDynamicColors(
+                osc::DynamicColorNumber::TextForegroundColor,
                 vec![osc::ColorOrQuery::Query]
             ),
             // Finally request the primary device attributes
@@ -173,6 +179,14 @@ impl TerminaBackend {
                             original_background_color = Some(*color);
                         }
                     }
+                    Event::Osc(Osc::ChangeDynamicColors(
+                        osc::DynamicColorNumber::TextForegroundColor,
+                        colors,
+                    )) => {
+                        if let Some(osc::ColorOrQuery::Color(color)) = colors.first() {
+                            original_foreground_color = Some(*color);
+                        }
+                    }
                     Event::Dcs(dcs::Dcs::Response {
                         value: dcs::DcsResponse::GraphicRendition(sgrs),
                         ..
@@ -194,6 +208,12 @@ impl TerminaBackend {
         } else {
             log::debug!("Failed to detect terminal capabilities within {poll_duration:?}. Using default capabilities only");
         }
+
+        let rgb = |color: RgbColor| (color.red, color.green, color.blue);
+        let _ = super::HOST_COLORS.set(super::HostColors {
+            foreground: original_foreground_color.map(rgb),
+            background: original_background_color.map(rgb),
+        });
 
         capabilities.extended_underlines |= config.force_enable_extended_underlines;
 

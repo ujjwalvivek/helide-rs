@@ -28,7 +28,7 @@ use alacritty_terminal::{
         Config as TermConfig, TermMode,
     },
     tty::{self, Shell},
-    vte::ansi::{Color as AnsiColor, CursorShape, NamedColor},
+    vte::ansi::{Color as AnsiColor, CursorShape, NamedColor, Rgb},
     Term,
 };
 use helix_core::unicode::width::UnicodeWidthStr;
@@ -245,6 +245,15 @@ impl Session {
                     }
                     self.last_output = Some(now);
                     self.busy_since.get_or_insert(now);
+                }
+                // OSC 10/11/12 queries get the host terminal's default text colours (programs
+                // such as OpenCode pick their theme from the background). The panel always draws
+                // the host's colours, even after a program sets its own, so those are the true
+                // answer. Palette queries (OSC 4) stay unanswered: the host's palette is unknown.
+                TermEvent::ColorRequest(index, format) => {
+                    if let Some(color) = host_color(index) {
+                        self.reply(format(color).into_bytes());
+                    }
                 }
                 TermEvent::ChildExit(_) | TermEvent::Exit => self.exited = true,
                 TermEvent::Title(title) => {
@@ -1333,6 +1342,19 @@ fn color(color: AnsiColor) -> Option<Color> {
     }
 }
 
+/// The host terminal's default foreground (also the cursor's) and background.
+fn host_color(index: usize) -> Option<Rgb> {
+    let host = tui::backend::HOST_COLORS.get()?;
+    let (r, g, b) = if index == NamedColor::Background as usize {
+        host.background?
+    } else if index == NamedColor::Foreground as usize || index == NamedColor::Cursor as usize {
+        host.foreground?
+    } else {
+        return None;
+    };
+    Some(Rgb { r, g, b })
+}
+
 fn dim_to_normal(named: NamedColor) -> Option<NamedColor> {
     Some(match named {
         NamedColor::DimBlack => NamedColor::Black,
@@ -1497,6 +1519,37 @@ mod tests {
         }
         assert_eq!(finished, vec![("busy".to_string(), false)]);
         assert!(panel.sessions[0].attention);
+    }
+
+    /// OSC 10/11 queries get the host terminal's colours, even after the program sets its own
+    /// (the panel keeps drawing the host's); palette queries stay unanswered.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn answers_colour_queries() {
+        let _ = tui::backend::HOST_COLORS.set(tui::backend::HostColors {
+            foreground: Some((0xf2, 0xf3, 0xf2)),
+            background: Some((0x11, 0x2c, 0x21)),
+        });
+        let out = tempfile::NamedTempFile::new().unwrap();
+        let script = format!(
+            "stty raw -echo min 0 time 20; \
+             printf '\\033]11;?\\007\\033]10;?\\033\\\\\\033]11;#102030\\007\\033]11;?\\007\\033]4;1;?\\007'; \
+             dd bs=1 count=200 2>/dev/null > {}; sleep 30",
+            out.path().display()
+        );
+        let mut panel = TerminalPanel::new("TEST");
+        panel
+            .open(&["sh".into(), "-c".into(), script], Some("colours".into()))
+            .unwrap();
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_secs(4) {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            panel.update();
+        }
+        let reply = std::fs::read_to_string(out.path()).unwrap();
+        assert_eq!(
+            reply,
+            "\x1b]11;rgb:1111/2c2c/2121\x07\x1b]10;rgb:f2f2/f3f3/f2f2\x1b\\\x1b]11;rgb:1111/2c2c/2121\x07"
+        );
     }
 
     fn key(code: KeyCode, modifiers: KeyModifiers) -> Vec<u8> {

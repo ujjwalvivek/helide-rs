@@ -114,3 +114,14 @@ pub trait Backend {
     fn get_theme_mode(&self) -> Option<helix_view::theme::Mode>;
     fn set_background_color(&mut self, color: Option<Color>) -> io::Result<()>;
 }
+
+/// The host terminal's default text colours as (red, green, blue), as it reported them when
+/// the editor started: helide's terminal panel answers programs' OSC 10/11/12 queries with
+/// them. Unset when the host did not answer.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct HostColors {
+    pub foreground: Option<(u8, u8, u8)>,
+    pub background: Option<(u8, u8, u8)>,
+}
+
+pub static HOST_COLORS: std::sync::OnceLock<HostColors> = std::sync::OnceLock::new();
