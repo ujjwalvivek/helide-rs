@@ -68,6 +68,21 @@ def icon(colors: dict, frame: bool) -> str:
     )
 
 
+def glyph() -> str:
+    """The mark alone in one colour, no background: for monochrome icon themes. It follows the
+    desktop's colour scheme (KDE's ColorScheme-Text), green where nothing sets one."""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">\n'
+        '  <style id="current-color-scheme" type="text/css">'
+        f'.ColorScheme-Text {{color:{VARIANTS["green"]["ink"]}}}</style>\n'
+        '  <g transform="translate(32, 32) rotate(-45) scale(2.5)">\n'
+        '    <path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" '
+        f'clip-rule="evenodd" transform="translate(-12, -12)" d="{MARK}"/>\n'
+        "  </g>\n"
+        "</svg>\n"
+    )
+
+
 # Box-drawing characters as arms from the cell centre: (horizontal, vertical), -1 left/up,
 # +1 right/down, 0 none; a straight line has both ends on one axis.
 BOX = {
@@ -153,6 +168,7 @@ def main() -> None:
             HERE / f"helide{suffix}.ico",
         )
     write(svg_dir / "helide-wordmark-light.svg", wordmark(LIGHT["ink"], LIGHT["muted"]))
+    write(svg_dir / "helide-glyph.svg", glyph())
     subprocess.run(
         ["rsvg-convert", "-w", "1032", str(svg_dir / "helide-wordmark.svg"),
          "-o", str(png_dir / "helide-wordmark.png")],
