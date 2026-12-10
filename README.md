@@ -1,4 +1,9 @@
-# Helide
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/svg/helide-wordmark.svg">
+    <img alt="Helide" src="media/svg/helide-wordmark-light.svg" width="420">
+  </picture>
+</h1>
 
 Helix, with the rest of the workspace built in: a file tree, a git panel, terminals and AI
 agents around the editor, in one terminal window.

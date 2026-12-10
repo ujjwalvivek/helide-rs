@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.helide.Helide</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-2.0</project_license>
+  <name>Helide</name>
+  <summary>Helix, with the workspace built in</summary>
+  <developer id="com.ujjwalvivek">
+    <name>Ujjwal Vivek</name>
+  </developer>
+
+  <description>
+    <p>
+      Helide is a fork of the Helix editor that adds a file tree, a git panel, terminals and AI
+      agents around the editor, in one terminal window. Everything Helix does works the same way.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">helide.desktop</launchable>
+
+  <url type="homepage">https://helide.ujjwalvivek.com/</url>
+  <url type="vcs-browser">https://github.com/ujjwalvivek/helide-rs</url>
+  <url type="bugtracker">https://github.com/ujjwalvivek/helide-rs/issues</url>
+
+  <content_rating type="oars-1.1" />
+</component>

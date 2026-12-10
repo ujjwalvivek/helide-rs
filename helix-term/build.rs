@@ -10,7 +10,7 @@ fn main() {
     }
 
     #[cfg(windows)]
-    windows_rc::link_icon_in_windows_exe("../contrib/helix-256p.ico");
+    windows_rc::link_icon_in_windows_exe("../contrib/helide.ico");
 }
 
 #[cfg(windows)]

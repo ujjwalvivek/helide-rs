@@ -151,26 +151,26 @@ For more information on the health check results refer to
 
 If your desktop environment supports the
 [XDG desktop menu](https://specifications.freedesktop.org/menu-spec/menu-spec-latest.html)
-you can configure Helix to show up in the application menu by copying the
+you can configure Helide to show up in the application menu by copying the
 provided `.desktop` and icon files to their correct folders:
 
 ```sh
-cp contrib/Helix.desktop ~/.local/share/applications
-cp contrib/helix.png ~/.icons # or ~/.local/share/icons
+cp contrib/helide.desktop ~/.local/share/applications
+cp contrib/helide.png ~/.icons # or ~/.local/share/icons
 ```
 It is recommended to convert the links in the `.desktop` file to absolute paths to avoid potential problems:
 
 ```sh
 sed -i -e "s|Exec=hx %F|Exec=$(readlink -f ~/.cargo/bin/hx) %F|g" \
-  -e "s|Icon=helix|Icon=$(readlink -f ~/.icons/helix.png)|g" ~/.local/share/applications/Helix.desktop
+  -e "s|Icon=helide|Icon=$(readlink -f ~/.icons/helide.png)|g" ~/.local/share/applications/helide.desktop
 ```
 
 To use another terminal than the system default, you can modify the `.desktop`
 file. For example, to use `kitty`:
 
 ```sh
-sed -i "s|Exec=hx %F|Exec=kitty hx %F|g" ~/.local/share/applications/Helix.desktop
-sed -i "s|Terminal=true|Terminal=false|g" ~/.local/share/applications/Helix.desktop
+sed -i "s|Exec=hx %F|Exec=kitty hx %F|g" ~/.local/share/applications/helide.desktop
+sed -i "s|Terminal=true|Terminal=false|g" ~/.local/share/applications/helide.desktop
 ```
 
 ### Building the Debian package
