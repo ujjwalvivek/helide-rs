@@ -209,7 +209,10 @@ impl Component for Welcome {
             block.bottom() - 1,
             block.x,
             block.right() - 1,
-            &[Label::new(helix_loader::VERSION_AND_GIT_HASH, roles.muted)],
+            &[Label::new(
+                helix_loader::HELIDE_VERSION_AND_GIT_HASH,
+                roles.muted,
+            )],
         );
 
         // The wordmark: solid blocks in the accent, their drawn edges in muted ink for depth.

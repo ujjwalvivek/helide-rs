@@ -794,7 +794,7 @@ async fn serve(
                         "prompts": { "listChanged": true },
                         "tools": { "listChanged": true },
                     },
-                    "serverInfo": { "name": "helide", "version": helix_loader::VERSION_AND_GIT_HASH },
+                    "serverInfo": { "name": "helide", "version": helix_loader::HELIDE_VERSION_AND_GIT_HASH },
                 })),
             ),
             "tools/list" => respond(&out, Ok(json!({ "tools": tool_list() }))),

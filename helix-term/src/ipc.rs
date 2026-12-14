@@ -206,7 +206,7 @@ pub fn handle(
 
 fn ping() -> Value {
     json!({
-        "version": helix_loader::VERSION_AND_GIT_HASH,
+        "version": helix_loader::HELIDE_VERSION_AND_GIT_HASH,
         "pid": std::process::id(),
         "cwd": helix_stdx::env::current_working_dir(),
     })

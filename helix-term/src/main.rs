@@ -1,5 +1,5 @@
 use anyhow::{Context, Error, Result};
-use helix_loader::VERSION_AND_GIT_HASH;
+use helix_loader::{HELIDE_VERSION_AND_GIT_HASH, VERSION_AND_GIT_HASH};
 use helix_term::application::Application;
 use helix_term::args::Args;
 use helix_term::config::{Config, ConfigLoadError};
@@ -84,8 +84,8 @@ FLAGS:
     +[N]                           Open the first given file at line number N, or the last line, if
                                    N is not specified.
 ",
-            env!("CARGO_PKG_NAME"),
-            VERSION_AND_GIT_HASH,
+            "helide",
+            HELIDE_VERSION_AND_GIT_HASH,
             env!("CARGO_PKG_AUTHORS"),
             env!("CARGO_PKG_DESCRIPTION"),
             helix_loader::default_log_file().display(),
@@ -94,7 +94,11 @@ FLAGS:
     }
 
     if args.display_version {
-        println!("helix {}", VERSION_AND_GIT_HASH);
+        let helix = VERSION_AND_GIT_HASH
+            .split(' ')
+            .next()
+            .unwrap_or(VERSION_AND_GIT_HASH);
+        println!("helide {}, on helix {}", HELIDE_VERSION_AND_GIT_HASH, helix);
         std::process::exit(0);
     }
 

@@ -1,6 +1,5 @@
-# Builds Helide for a release and attaches the tarballs: the tag itself (the helide branch) and
-# its -otari twin (the helide-rs-mozilla branch), each with hx and a runtime folder holding
-# queries, themes and compiled grammars, plus the Ghostty glow shader.
+# Builds Helide for a release and attaches the tarball: hx and a runtime folder holding queries,
+# themes and compiled grammars, plus the Ghostty glow shader.
 #
 # Runs when a release is published, or by hand with a tag (for a release whose tag predates this
 # file). The release must exist; this only adds the files.
@@ -44,16 +43,6 @@ jobs:
           ./hx-helide --grammar fetch
           ./hx-helide --grammar build
 
-      - name: Build the Otari twin
-        run: |
-          if git rev-parse -q --verify "refs/tags/$TAG-otari" >/dev/null; then
-            git worktree add ../otari "$TAG-otari"
-            (cd ../otari && cargo build --release --locked --target-dir "$GITHUB_WORKSPACE/target")
-            cp target/release/hx hx-otari
-          else
-            echo "No $TAG-otari tag; only the helide build is attached."
-          fi
-
       - name: Package
         run: |
           pack() {
@@ -66,7 +55,6 @@ jobs:
             tar -C dist -cJf "dist/$name.tar.xz" "$name"
           }
           pack "helide-$TAG-x86_64-linux" hx-helide
-          if [ -f hx-otari ]; then pack "helide-$TAG-otari-x86_64-linux" hx-otari; fi
           ls -la dist/*.tar.xz
 
       - name: Attach to the release

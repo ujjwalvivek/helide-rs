@@ -8,6 +8,8 @@ use etcetera::base_strategy::{choose_base_strategy, BaseStrategy};
 use std::path::{Path, PathBuf};
 
 pub const VERSION_AND_GIT_HASH: &str = env!("VERSION_AND_GIT_HASH");
+/// helide's version (from its release tags) and git hash, like `0.2.17 (4b6f9332)`.
+pub const HELIDE_VERSION_AND_GIT_HASH: &str = env!("HELIDE_VERSION_AND_GIT_HASH");
 
 static RUNTIME_DIRS: std::sync::LazyLock<Vec<PathBuf>> =
     std::sync::LazyLock::new(prioritize_runtime_dirs);

@@ -81,7 +81,7 @@ fn handle(message: &Value) -> Option<Value> {
         "initialize" => Ok(json!({
             "protocolVersion": message["params"]["protocolVersion"].as_str().unwrap_or(PROTOCOL_VERSION),
             "capabilities": { "tools": {} },
-            "serverInfo": { "name": "helide", "version": helix_loader::VERSION_AND_GIT_HASH },
+            "serverInfo": { "name": "helide", "version": helix_loader::HELIDE_VERSION_AND_GIT_HASH },
         })),
         "tools/list" => Ok(json!({ "tools": tools() })),
         "ping" => Ok(json!({})),
