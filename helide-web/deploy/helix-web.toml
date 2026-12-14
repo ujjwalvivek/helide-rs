@@ -1,0 +1,36 @@
+# helide-web only (hx -c): a desktop config with the web theme. Theme: ~/.config/helix/themes/web-paper.toml.
+
+theme = "web-paper"
+
+[editor]
+# xterm.js does not answer the kitty query; the page sends Ctrl+digit as kitty keys.
+kitty-keyboard-protocol = "enabled"
+# Copies go to the browser as OSC 52 (the page puts them on the iPad clipboard).
+clipboard-provider = "termcode"
+line-number = "absolute"
+cursorline = true
+bufferline = "multiple"
+true-color = true
+rulers = [100]
+mouse = true
+popup-border = "all"
+end-of-line-diagnostics = "hint"
+auto-save.focus-lost = true
+
+[editor.statusline]
+left = ["mode", "file-name", "file-modification-indicator"]
+center = []
+right = ["diagnostics", "position", "total-line-numbers"]
+separator = "·"
+mode.normal = "NOR"
+mode.insert = "INS"
+mode.select = "SEL"
+
+[editor.cursor-shape]
+normal = "block"
+insert = "bar"
+select = "underline"
+
+[editor.file-picker]
+hidden = false
+

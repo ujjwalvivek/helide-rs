@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# made by build.sh from the installed Monaspice Nerd Font (OFL, assets/LICENSE)
+assets/*.woff2

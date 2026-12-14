@@ -1,0 +1,30 @@
+{
+ "paper": {
+  "term": {
+   "background": "#f8f1e3",
+   "foreground": "#2b2620",
+   "cursor": "#9a3b26",
+   "cursorAccent": "#f8f1e3",
+   "selectionBackground": "#dcbaaa",
+   "selectionForeground": "#3c2921",
+   "black": "#d3ccc0",
+   "red": "#b3261e",
+   "green": "#3f7a2a",
+   "yellow": "#8a6200",
+   "blue": "#2f5f8a",
+   "magenta": "#9a3b26",
+   "cyan": "#4f7a3a",
+   "white": "#5e5951",
+   "brightBlack": "#9c9183",
+   "brightRed": "#c4594f",
+   "brightGreen": "#6d9858",
+   "brightYellow": "#a68639",
+   "brightBlue": "#6184a0",
+   "brightMagenta": "#b26855",
+   "brightCyan": "#799864",
+   "brightWhite": "#2b2620"
+  },
+  "panel": "#ece5d7",
+  "edge": "#9c9183"
+ }
+}

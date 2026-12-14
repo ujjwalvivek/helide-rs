@@ -1,0 +1,66 @@
+<!-- helide-web: added to ttyd's own page by build.sh -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="helide">
+<meta name="theme-color" content="#f8f1e3">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=3">
+<link rel="preload" href="/assets/monaspice-regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Monaspice; src: url(/assets/monaspice-regular.woff2) format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: Monaspice; src: url(/assets/monaspice-bold.woff2) format('woff2'); font-weight: 700; font-display: block; }
+/* No page scrolling or bounce: Safari otherwise slides the page up when the terminal takes focus. */
+html, body { background: #f8f1e3 !important; overflow: hidden; overscroll-behavior: none; }
+body { position: fixed; inset: 0; }
+#hw-toast, #hw-debug {
+  position: fixed; z-index: 10; font: 13px Monaspice, Menlo, monospace;
+  color: #2b2620; background: #ece5d7; border: 2px solid #9c9183; padding: 6px 10px;
+}
+#hw-toast { right: 12px; bottom: 12px; cursor: pointer; }
+#hw-debug { left: 12px; bottom: 12px; margin: 0; white-space: pre; pointer-events: none; font-size: 12px; }
+</style>
+<style>
+#hw-note { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  background: #f8f1e3; color: #2b2620; font: 15px Monaspice, Menlo, monospace; }
+#hw-note[hidden] { display: none; }
+#hw-note div { border: 2px solid #9c9183; background: #ece5d7; padding: 14px 20px; }
+</style>
+<script>
+// Runs before ttyd's own script. ttyd allows one visitor (--max-clients 1) and,
+// when a connection drops, waits for Enter. Instead: a refused connection means
+// helide is open on another device, so say so and try again every few seconds;
+// a dropped one reloads the page, which reattaches to the same hx.
+(function () {
+  const Native = window.WebSocket;
+  let note = null, timer = 0, live = null;
+  function show(text) {
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'hw-note';
+      note.appendChild(document.createElement('div'));
+      document.body.appendChild(note);
+    }
+    note.firstChild.textContent = text;
+    note.hidden = false;
+  }
+  function retry(ms) { clearTimeout(timer); timer = setTimeout(function () { location.reload(); }, ms); }
+  window.WebSocket = function (url, protocols) {
+    const ws = new Native(url, protocols);
+    let opened = false;
+    live = ws;
+    ws.addEventListener('open', function () { opened = true; if (note) note.hidden = true; });
+    ws.addEventListener('close', function () {
+      if (!opened) { show('helide is open on another device. Trying again…'); retry(3000); }
+      else { show('reconnecting…'); retry(document.visibilityState === 'visible' ? 500 : 60000); }
+    });
+    return ws;
+  };
+  window.WebSocket.prototype = Native.prototype;
+  for (const k of ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED']) window.WebSocket[k] = Native[k];
+  // Coming back to the app after iPadOS froze it: reconnect at once.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && live && live.readyState > 1) retry(0);
+  });
+})();
+</script>
