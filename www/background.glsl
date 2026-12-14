@@ -32,10 +32,9 @@ vec3 field(vec2 u)
     t.x += sin(t.y * freq + sp) / amp;
     t.y += sin(t.x * freq * 1.5 + sp) / (amp * 0.5);
 
-    // The wallpaper Helide's screenshots were taken on: two greens and its cream and sage for
-    // the light, its two darkest teal-greens for the shadow. No blue; the wallpaper has none.
-    vec3 C1 = vec3(.341, .631, .455), C2 = vec3(.184, .561, .420), C3 = vec3(.906, .839, .663),
-    C4 = vec3(.651, .729, .557), c5 = vec3(.047, .275, .235), c6 = vec3(.020, .110, .098);
+    // Six colours from the page's theme (app.js sets them): four for the light, two for the
+    // shadow. Helide's are the wallpaper its screenshots were taken on.
+    vec3 C1 = uC1, C2 = uC2, C3 = uC3, C4 = uC4, c5 = uC5, c6 = uC6;
     float cyc = sin(iTime * 0.5), tt = (sign(cyc) * pow(abs(cyc), 0.6) + 1.0) / 2.0;
     vec3 c1 = mix(C1, C3, tt), c2 = mix(C2, C4, tt), c3 = mix(C3, c5, tt), c4 = mix(C4, c6, tt);
 

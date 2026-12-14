@@ -16,14 +16,80 @@
     --body: #d6ddd9;
     --error: #fd4663;
 
-    /* Nothing is rounded, in the app or here. The only curves are the three
-       window buttons. */
+    /* The glass and the film strip, tinted from the same colours. */
+    --glass: rgba(5, 28, 25, 0.88);
+    --reel-bg: rgba(9, 22, 16, 0.80);
+    --sprocket: rgba(242, 243, 242, 0.24);
+    --reel-edge: var(--surface0);
+    --slide-edge: rgba(103, 228, 176, 0.45);
+    --caption-fade: rgba(9, 22, 16, 0.95);
+    --backdrop: rgba(9, 22, 16, 0.86);
+    --nav-bg: rgba(17, 44, 33, 0.85);
+    --pill-bg: rgba(255, 255, 255, 0.02);
+    --pill-hover: rgba(255, 255, 255, 0.06);
+    --shadow: rgba(0, 0, 0, 0.5);
+
+    /* Nothing is rounded, in the app or here, the window buttons included. */
     --radius: 0;
 
     /* How far in from the window's border its glass rim reaches. The rim is
        painted over the window's own edge and fades to nothing at this depth;
        see background-lite.glsl. */
     --rim: 16px;
+}
+
+/* helide-web and hxgo: the paper both of them are drawn in, its panel tone rather than its
+   brightest, so the page does not glare. */
+.theme-paper {
+    --mantle: #ece5d7;
+    --base: #d3ccc0;
+    --surface0: #d3ccc0;
+    --surface1: #dcbaaa;
+    --text: #2b2620;
+    --subtext: #5e5951;
+    --outline: #9c9183;
+    --primary: #9a3b26;
+    --primary-soft: #b26855;
+    --cream: #8a6200;
+    --sage: #3f7a2a;
+    --body: #3c2921;
+    --error: #b3261e;
+    --glass: rgba(236, 229, 215, 0.74);
+    --reel-bg: rgba(211, 204, 192, 0.70);
+    --sprocket: rgba(43, 38, 32, 0.24);
+    --reel-edge: #9c9183;
+    --slide-edge: rgba(154, 59, 38, 0.6);
+    --caption-fade: rgba(236, 229, 215, 0.95);
+    --backdrop: rgba(211, 204, 192, 0.88);
+    --nav-bg: rgba(236, 229, 215, 0.9);
+    --pill-bg: rgba(43, 38, 32, 0.03);
+    --pill-hover: rgba(43, 38, 32, 0.08);
+    --shadow: rgba(43, 38, 32, 0.25);
+}
+
+/* The first Helide: Rosé Pine, as in its screenshots. */
+.theme-rose {
+    --mantle: #191724;
+    --base: #1f1d2e;
+    --surface0: #26233a;
+    --surface1: #403d52;
+    --text: #e0def4;
+    --subtext: #908caa;
+    --outline: #6e6a86;
+    --primary: #c4a7e7;
+    --primary-soft: #ebbcba;
+    --cream: #f6c177;
+    --sage: #9ccfd8;
+    --body: #e0def4;
+    --error: #eb6f92;
+    --glass: rgba(25, 23, 36, 0.88);
+    --reel-bg: rgba(25, 23, 36, 0.80);
+    --sprocket: rgba(224, 222, 244, 0.24);
+    --reel-edge: #403d52;
+    --slide-edge: rgba(196, 167, 231, 0.45);
+    --caption-fade: rgba(25, 23, 36, 0.95);
+    --backdrop: rgba(25, 23, 36, 0.86);
+    --nav-bg: rgba(38, 35, 58, 0.85);
 }
 
 /* Over everything in the window, and never in the way of the pointer. */
@@ -96,7 +162,7 @@ main {
     min-height: calc(100dvh - 96px);
     display: flex;
     flex-direction: column;
-    background: rgba(5, 28, 25, 0.88);
+    background: var(--glass);
     border-radius: var(--radius);
     /* Clip rather than hidden: it cuts the same, but is no scroll container, so the docs'
        contents can stay in view while the page scrolls. */
@@ -131,6 +197,17 @@ main {
     gap: 2px;
     min-width: 0;
     overflow: hidden;
+}
+
+/* On a phone the tabs outgrow the title bar: the strip scrolls sideways, without a bar. */
+@media (max-width: 720px) {
+    .tb-tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .tb-tabs::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .tb-tab {
@@ -198,7 +275,6 @@ main {
 .light {
     width: 12px;
     height: 12px;
-    border-radius: 50%;
 }
 .light-min { background: #febc2e; border: 1px solid #FFD92E; }
 .light-max { background: #28c840; border: 1px solid #33FF52; }
@@ -220,10 +296,16 @@ main {
     flex-shrink: 0;
 }
 
+/* The mark, drawn inline so it takes the page's colours. */
+.mark-bg { fill: var(--mantle); }
+.mark-frame { fill: none; stroke: var(--primary); }
+.mark-ink { fill: var(--primary); }
+
 .logo {
+    display: block;
     width: 150px;
     height: 150px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 30px var(--shadow);
     filter: contrast(1.05);
 }
 
@@ -341,7 +423,7 @@ kbd {
     font-size: 13px;
     font-weight: 900;
     letter-spacing: 0.02em;
-    background: rgba(255,255,255,0.02);
+    background: var(--pill-bg);
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -353,15 +435,17 @@ kbd {
     padding-top: 0;
 }
 
+/* An edge in the window's own border colour, so a swatch the colour of the window still shows. */
 .hero .palette .swatch {
     width: 14px;
     height: 14px;
     aspect-ratio: auto;
+    border: 1px solid var(--surface0);
 }
 
 .pill:hover {
     border-color: var(--surface0);
-    background: rgba(255,255,255,0.06);
+    background: var(--pill-hover);
 }
 
 .statusbar {
@@ -418,9 +502,9 @@ kbd {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border: 1px solid var(--surface0);
+    border: 1px solid var(--reel-edge);
     border-radius: var(--radius);
-    background: rgba(9, 22, 16, 0.80);
+    background: var(--reel-bg);
     cursor: pointer;
     -webkit-mask-image: linear-gradient(
         to bottom,
@@ -449,7 +533,7 @@ kbd {
     pointer-events: none;
     background-image: linear-gradient(
         to bottom,
-        rgba(242, 243, 242, 0.24) 0 6px,
+        var(--sprocket) 0 6px,
         transparent 6px
     );
     background-size: 6px 13px;
@@ -478,7 +562,7 @@ kbd {
     padding: 0;
     border-width: 1.5px 1.5px 3px 1.5px;
     border-style: solid;
-    border-color: rgba(103, 228, 176, 0.45);
+    border-color: var(--slide-edge);
     border-radius: var(--radius);
     background: var(--mantle);
     overflow: hidden;
@@ -488,10 +572,11 @@ kbd {
     transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
+/* A reel's shots share one shape: 16:9 unless the reel sets --shot-ratio (an iPad's, a phone's). */
 .carousel-slide img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--shot-ratio, 16 / 9);
     object-fit: cover;
 }
 
@@ -517,7 +602,7 @@ kbd {
     font-weight: 700;
     text-align: right;
     color: var(--text);
-    background: linear-gradient(to top, rgba(9, 22, 16, 0.95), transparent);
+    background: linear-gradient(to top, var(--caption-fade), transparent);
     opacity: 0;
     transition: opacity 0.15s ease;
 }
@@ -544,7 +629,7 @@ kbd {
 .lightbox-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(9, 22, 16, 0.86);
+    background: var(--backdrop);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     cursor: zoom-out;
@@ -568,7 +653,7 @@ kbd {
     max-height: calc(100vh - 110px);
     border: 1px solid var(--surface0);
     border-radius: var(--radius);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 20px 60px var(--shadow);
     animation: fade-in 0.15s ease;
 }
 
@@ -593,7 +678,7 @@ kbd {
     z-index: 2;
     padding: 0;
     border: 1px solid var(--surface0);
-    background: rgba(17, 44, 33, 0.85);
+    background: var(--nav-bg);
     color: var(--text);
     font-family: inherit;
     cursor: pointer;
@@ -718,7 +803,7 @@ kbd {
         height: 6px;
         background-image: linear-gradient(
             to right,
-            rgba(242, 243, 242, 0.24) 0 6px,
+            var(--sprocket) 0 6px,
             transparent 6px
         );
         background-size: 13px 6px;
@@ -743,7 +828,11 @@ kbd {
     .carousel-slide img {
         height: 100%;
         width: auto;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: var(--shot-ratio, 16 / 9);
+    }
+    /* Phone shots are tall: a taller strip keeps them readable. */
+    .carousel-wrap.portrait {
+        height: 240px;
     }
 }
 
@@ -781,6 +870,10 @@ kbd {
     .carousel-wrap {
         flex: 0 0 148px;
         height: 148px;
+    }
+    .carousel-wrap.portrait {
+        flex-basis: 240px;
+        height: 240px;
     }
     .lightbox {
         padding: 20px 16px 68px;
@@ -852,52 +945,6 @@ kbd {
 .first-body .result-text {
     font-size: 13px;
     margin-bottom: 6px;
-}
-
-/* Screenshots in a grid, on the pages without the reel. Phone shots are portrait. */
-.shot-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 4px 0 8px;
-}
-
-.shot-grid.portrait {
-    grid-template-columns: repeat(6, 1fr);
-}
-
-.shot-grid button {
-    padding: 0;
-    border: 1px solid var(--surface0);
-    background: var(--mantle);
-    cursor: zoom-in;
-    transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.shot-grid button:hover {
-    border-color: var(--primary);
-    transform: translateY(-2px);
-}
-
-.shot-grid img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-}
-
-.shot-grid.tablet img {
-    aspect-ratio: 1180 / 820;
-}
-
-.shot-grid.portrait img {
-    aspect-ratio: 585 / 1266;
-}
-
-@media (max-width: 720px) {
-    .shot-grid.portrait {
-        grid-template-columns: repeat(3, 1fr);
-    }
 }
 
 /* The same workspace on each screen: a small table on the landing page. */

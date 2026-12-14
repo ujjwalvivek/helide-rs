@@ -1,12 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="theme-paper">
     <head>
         <meta charset="utf-8" />
+        <!-- viewport-fit=cover lets the page run under the status bar and the browser's
+             bottom bar instead of leaving the system to fill them with white, and
+             theme-color gives the bars themselves the page's dark. -->
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#091610" />
-        <meta name="color-scheme" content="dark" />
+        <meta name="theme-color" content="#ece5d7" />
+        <meta name="color-scheme" content="light" />
         <title>Helide | hxgo</title>
-        <meta name="description" content="hxgo: a modal editor for the phone, on Helix's core, running on your own server." />
+        <meta name="description" content="hxgo is a modal editor for the phone, built on Helix's core and running on your own server." />
+        <meta property="og:title" content="hxgo" />
+        <meta property="og:description" content="hxgo is a modal editor for the phone, built on Helix's core and running on your own server." />
+        <meta property="og:image" content="https://helide.ujjwalvivek.com/images/hxgo/editor-585x1266.webp" />
         <link rel="icon" type="image/svg+xml" href="helide.svg" />
         <link rel="stylesheet" href="styles.css" />
     </head>
@@ -14,9 +20,11 @@
         <canvas id="bg-shader"></canvas>
         <main>
             <section class="window" id="window">
+                <!-- The title bar: the mark, the project strip, and the three window
+                     buttons on the right. -->
                 <div class="titlebar">
-                    <a href="./" class="tb-home"><img class="tb-logo" src="helide.svg" alt="Helide" /></a>
-                    <nav class="tb-tabs" aria-label="Pages"><a class="tb-tab" href="./">helide</a><a class="tb-tab" href="web.html">web</a><a class="tb-tab here" href="hxgo.html">hxgo</a><a class="tb-tab" href="docs.html">docs</a></nav>
+                    <a href="./" class="tb-home"><svg class="tb-logo" viewBox="0 0 512 512" role="img" aria-label="Helide"><rect class="mark-bg" width="512" height="512"/><rect class="mark-frame" x="12" y="12" width="488" height="488" stroke-width="24"/><g transform="translate(256, 256) rotate(-45) scale(16)"><path class="mark-ink" fill-rule="evenodd" clip-rule="evenodd" transform="translate(-12, -12)" d="M16.75 11.482V1h2.5v3.75H23v2.5h-3.75v5.268l-.366.366l-6 6l-.366.366H8.5v-2.5h2.982l1.75-1.75L9 10.768l-1.75 1.75V23h-2.5v-3.75H1v-2.5h3.75v-5.268l.366-.366l6-6l.366-.366H15.5v2.5h-2.982L10.768 9L15 13.232z"/></g></svg></a>
+                    <nav class="tb-tabs" aria-label="Pages"><a class="tb-tab" href="./">helide</a><a class="tb-tab" href="web.html">helide-web</a><a class="tb-tab here" href="hxgo.html">hxgo</a><a class="tb-tab" href="docs.html">docs</a><a class="tb-tab" href="windows.html">helide for windows</a></nav>
                     <span class="lights" aria-hidden="true">
                         <i class="light light-min"></i>
                         <i class="light light-max"></i>
@@ -24,91 +32,109 @@
                     </span>
                 </div>
 
-                <div class="hero">
-                    <div class="fetch">
-                        <div class="logo-box">
-                            <img class="logo" src="helide.svg" alt="Helide" />
-                        </div>
-                        <div class="fetch-info">
-                            <pre class="fetch-text">
-<span class="label">hxgo</span>@<span class="js-hxgo-version label tone-soft">v0.5.3</span><span class="cursor"></span>
-<span class="key">server</span>  <span class="val">linux x64</span>
-<span class="key">client</span>  <span class="val">iphone, home-screen app</span>
-<span class="key">engine</span>  <span class="val">helix-core</span>
-<span class="key">panels</span>  <span class="val">files·git·terminal·agent</span>
-<span class="key">agents</span>  <span class="val">claude·opencode</span>
+                <div class="layout">
+                    <div class="main">
+                        <div class="hero">
+                            <div class="fetch">
+                                <div class="logo-box">
+                                    <svg class="logo" viewBox="0 0 512 512" role="img" aria-label="Helide"><rect class="mark-bg" width="512" height="512"/><rect class="mark-frame" x="12" y="12" width="488" height="488" stroke-width="24"/><g transform="translate(256, 256) rotate(-45) scale(16)"><path class="mark-ink" fill-rule="evenodd" clip-rule="evenodd" transform="translate(-12, -12)" d="M16.75 11.482V1h2.5v3.75H23v2.5h-3.75v5.268l-.366.366l-6 6l-.366.366H8.5v-2.5h2.982l1.75-1.75L9 10.768l-1.75 1.75V23h-2.5v-3.75H1v-2.5h3.75v-5.268l.366-.366l6-6l.366-.366H15.5v2.5h-2.982L10.768 9L15 13.232z"/></g></svg>
+                                </div>
+                                <div class="fetch-info">
+                                    <pre class="fetch-text">
+<span class="label">hxgo</span>@<span class="js-hxgo-version label tone-soft">v0.5.3</span><span class="cursor"></span><div class="palette"><div class="swatch" style="background:#dcbaaa"></div><div class="swatch" style="background:#b26855"></div><div class="swatch" style="background:#ece5d7"></div><div class="swatch" style="background:#d3ccc0"></div><div class="swatch" style="background:#9c9183"></div><div class="swatch" style="background:#9a3b26"></div></div><span class="key">server</span>   <span class="val">linux x64</span>
+<span class="key">client</span>   <span class="val">iphone, home-screen app</span>
+<span class="key">engine</span>   <span class="val">helix-core</span>
+<span class="key">panels</span>   <span class="val">files·git·terminal·agent</span>
+<span class="key">agents</span>   <span class="val">claude·opencode</span>
 </pre>
+                                </div>
+                            </div>
                         </div>
+
+                        <section class="panes">
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>not helide</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text">A separate editor, built on Helix's core for a touchscreen. It shares helide-web's server, code folder and paper look; the interface is made for two thumbs.</span>
+                            </div>
+
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>two-thumb pad</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text">The left thumb moves, the right thumb acts. The keyboard comes up only when you type.</span>
+                            </div>
+
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>search</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text"><kbd>spc</kbd> searches open files, every file, repos and commands. Search inside files covers one repo or all of them.</span>
+                            </div>
+
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>git</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text">Stage hunk by hunk, commit or amend, branches, stash, any commit's details, and blame for the cursor's line.</span>
+                            </div>
+
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>terminal</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text">fish on the server. Each command folds into a block that passes or fails, and an error's file:line opens in the editor.</span>
+                            </div>
+
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>agents</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text">The real <a href="https://claude.com/claude-code" class="pill">Claude Code</a> and <a href="https://opencode.ai" class="pill">OpenCode</a>, several sessions, and images into the prompt.</span>
+                            </div>
+
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>nothing lost</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text">Buffers, unsaved text and terminals live on the server. Edits made offline wait on the phone and go through when it reconnects.</span>
+                            </div>
+
+                            <div class="prompt">
+                                <span class="chevron">$_</span><span>what it needs</span>
+                            </div>
+                            <div class="prompt result">
+                                <span class="result-text">A Linux machine reached over Tailscale. One binary, with the web app and grammars inside.</span>
+                            </div>
+                        </section>
+
+                        <section class="download">
+                            <div class="prompt">
+                                <span class="chevron">$_</span
+                                ><a id="hxgo-download" href="https://github.com/ujjwalvivek/hxgo/releases/latest" target="_blank" rel="noopener" class="term-link"
+                                    >Download <span class="js-hxgo-version label tone-soft">v0.5.3</span> for the server</a
+                                ><span class="js-hxgo-size dim"></span>
+                            </div>
+                            <div class="prompt">
+                                <span class="chevron">$_</span
+                                ><a href="https://github.com/ujjwalvivek/hxgo" target="_blank" rel="noopener" class="term-link">View source on github</a>
+                            </div>
+                        </section>
                     </div>
+
+                    <aside class="sidebar">
+                        <div class="showcase">
+                            <div class="carousel-wrap portrait" style="--shot-ratio: 585 / 1266">
+                                <div class="carousel" id="carousel" data-shots="hxgo" aria-label="Screenshots">
+                                    <div class="carousel-track" id="carousel-track"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
                 </div>
 
-                <section class="panes">
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>not helide</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text">A separate editor, built on Helix's core for a touchscreen. It shares helide-web's server, code folder and paper look; the interface is made for two thumbs.</span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>two-thumb pad</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text">The left thumb moves, the right thumb acts. The keyboard comes up only when you type.</span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>search</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text"><kbd>spc</kbd> searches open files, every file, repos and commands. Search inside files covers one repo or all of them.</span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>git</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text">Stage hunk by hunk, commit or amend, branches, stash, any commit's details, and blame for the cursor's line.</span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>terminal</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text">fish on the server. Each command folds into a block that passes or fails, and an error's file:line opens in the editor.</span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>agents</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text">The real <a href="https://claude.com/claude-code" class="pill">Claude Code</a> and <a href="https://opencode.ai" class="pill">OpenCode</a>, several sessions, and images into the prompt.</span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>nothing lost</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text">Buffers, unsaved text and terminals live on the server. Edits made offline wait on the phone and go through when it reconnects.</span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span><span>what it needs</span>
-                    </div>
-                    <div class="prompt result">
-                        <span class="result-text">A Linux machine reached over Tailscale. One binary, with the web app and grammars inside.</span>
-                    </div>
-
-                    <div class="shot-grid portrait" data-shots="hxgo"></div>
-                </section>
-
-                <section class="download">
-                    <div class="prompt">
-                        <span class="chevron">$_</span
-                        ><a id="hxgo-download" href="https://github.com/ujjwalvivek/hxgo/releases/latest" target="_blank" rel="noopener" class="term-link"
-                            >Download <span class="js-hxgo-version label tone-soft">v0.5.3</span> for the server</a
-                        ><span class="js-hxgo-size dim"></span>
-                    </div>
-                    <div class="prompt">
-                        <span class="chevron">$_</span
-                        ><a href="https://github.com/ujjwalvivek/hxgo" target="_blank" rel="noopener" class="term-link">View source on github</a>
-                    </div>
-                </section>
-
-
+                <!-- The window's glass rim: drawn over its own border, and nowhere else. -->
                 <canvas id="rim-shader" aria-hidden="true"></canvas>
 
                 <div class="statusbar">
@@ -123,7 +149,9 @@
                     </div>
                 </div>
             </section>
+
         </main>
+
         <div class="lightbox" id="lightbox" hidden>
             <div class="lightbox-backdrop" data-lightbox-close></div>
             <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous screenshot">&#8249;</button>

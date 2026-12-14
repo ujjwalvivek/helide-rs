@@ -4,8 +4,9 @@
 // opened directly.
 
 // ---------------------------------------------------------------------------
-// Releases: helide, hxgo and the first Helide fetch their latest one, once per visit. Without the API (offline,
-// rate-limited) the links keep pointing at the releases pages and the written versions stay.
+// Releases: helide, hxgo and the first Helide fetch their latest one, once per visit. Without the
+// API (offline, rate-limited) the links keep pointing at the releases pages and the written
+// versions stay.
 
 const releases = {};
 
@@ -78,8 +79,9 @@ const SHOTS = [
 const shotThumb = id => "images/thumbnails/" + id + "-640x360.webp";
 const shotFull = id => "images/webp/" + id + "-1920x1080.webp";
 
-// The other pages show theirs in a grid: <div class="shot-grid" data-shots="name">.
+// Every page's reel names its set: <div class="carousel" data-shots="name">.
 const SHOT_SETS = {
+  helide: { shots: SHOTS, thumb: shotThumb, full: shotFull },
   first: {
     shots: [
       { id: "workspace", label: "workspace" },
@@ -157,8 +159,9 @@ const viewer = (() => {
     box.hidden = true;
     document.body.style.overflow = "";
     img.src = "";
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-    if (onMove) onMove(current);
+    // The reel already followed every step while the viewer was open, so closing moves
+    // nothing; focus goes back to the slide without scrolling the strip under it.
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
   box.addEventListener("click", e => {
@@ -202,6 +205,8 @@ const viewer = (() => {
 // each page that has one; returns a function that stops it.
 
 function startReel(carousel, track) {
+  const set = SHOT_SETS[carousel.dataset.shots] || SHOT_SETS.helide;
+  const shots = set.shots;
   const SPEED = 0.014; // px per ms
   // Below 720px the sidebar stacks full width, so the reel scrolls sideways instead of
   // downwards. This mirrors the CSS breakpoint.
@@ -236,7 +241,7 @@ function startReel(carousel, track) {
     btn.tabIndex = hidden ? -1 : 0;
     btn.dataset.index = i;
     const img = document.createElement("img");
-    img.src = shotThumb(shot.id);
+    img.src = set.thumb(shot.id);
     img.alt = shot.label;
     // The reel repeats every slide, so lazy images would leave blank frames as it loops.
     img.loading = "eager";
@@ -253,17 +258,17 @@ function startReel(carousel, track) {
   // empty band; hidden copies are added until it is, with a cap.
   function ensureCopies() {
     if (!stride) {
-      if (track.children.length < SHOTS.length * 2) {
-        SHOTS.forEach((shot, i) => track.appendChild(makeSlide(shot, i, true)));
+      if (track.children.length < shots.length * 2) {
+        shots.forEach((shot, i) => track.appendChild(makeSlide(shot, i, true)));
       }
       return;
     }
-    const loop = stride * SHOTS.length;
+    const loop = stride * shots.length;
     const viewport = horizontal ? carousel.clientWidth : carousel.clientHeight;
-    const copies = Math.ceil(track.children.length / SHOTS.length);
+    const copies = Math.ceil(track.children.length / shots.length);
     const wanted = Math.min(24, Math.ceil((loop + viewport + stride) / loop) + 2);
     for (let c = copies; c < wanted; c++) {
-      SHOTS.forEach((shot, i) => track.appendChild(makeSlide(shot, i, true)));
+      shots.forEach((shot, i) => track.appendChild(makeSlide(shot, i, true)));
     }
   }
 
@@ -273,14 +278,14 @@ function startReel(carousel, track) {
     const b = slides[1].getBoundingClientRect();
     stride = horizontal ? b.left - a.left : b.top - a.top;
     ensureCopies();
-    offset = wrap(offset, stride * SHOTS.length);
+    offset = wrap(offset, stride * shots.length);
     place();
   }
 
   // Eases the track to whichever copy of slide i sits nearest, so it never jumps a period.
   function goTo(i) {
     if (!stride) return;
-    const loop = stride * SHOTS.length;
+    const loop = stride * shots.length;
     const box = horizontal ? carousel.clientWidth : carousel.clientHeight;
     const size = horizontal ? slides[i].offsetWidth : slides[i].offsetHeight;
     const target = -(i * stride) + (box - size) / 2;
@@ -303,13 +308,13 @@ function startReel(carousel, track) {
     }
     const frozen = reduceMotion || hovering || viewer.isOpen() || gliding || document.hidden;
     if (!frozen && stride > 0) {
-      offset = wrap(offset - dt * SPEED, stride * SHOTS.length);
+      offset = wrap(offset - dt * SPEED, stride * shots.length);
       place();
     }
     requestAnimationFrame(tick);
   }
 
-  SHOTS.forEach((shot, i) => {
+  shots.forEach((shot, i) => {
     const btn = makeSlide(shot, i, false);
     slides.push(btn);
     track.appendChild(btn);
@@ -318,7 +323,7 @@ function startReel(carousel, track) {
 
   track.addEventListener("click", e => {
     const slide = e.target.closest(".carousel-slide");
-    if (slide) viewer.open(SHOTS, shotFull, slide.dataset.index | 0, goTo);
+    if (slide) viewer.open(shots, set.full, slide.dataset.index | 0, goTo);
   });
   carousel.addEventListener("mouseenter", () => (hovering = true));
   carousel.addEventListener("mouseleave", () => (hovering = false));
@@ -347,22 +352,6 @@ function startReel(carousel, track) {
   };
 }
 
-function showShotGrids() {
-  document.querySelectorAll(".shot-grid[data-shots]").forEach(box => {
-    const set = SHOT_SETS[box.dataset.shots];
-    if (!set || box.childElementCount) return;
-    set.shots.forEach((shot, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const img = document.createElement("img");
-      img.src = set.thumb(shot.id);
-      img.alt = shot.label;
-      btn.appendChild(img);
-      btn.addEventListener("click", () => viewer.open(set.shots, set.full, i));
-      box.appendChild(btn);
-    });
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Background shader, and the glass rim on the window.
@@ -370,6 +359,22 @@ function showShotGrids() {
 // One shader file, built twice. The background is a full-page canvas behind everything and
 // is built once. The rim is a canvas inside the window, which paints only the window's own
 // border (see background.glsl); it is rebuilt whenever the window's contents are swapped.
+
+// Each page's theme, from the class on <html>: the six colours the background is painted
+// with, each taken from what that page shows. Helide's wallpaper green, the paper of
+// helide-web and hxgo, and Rosé Pine for the first Helide.
+const THEMES = {
+  green: ["#57a174", "#2f8f6b", "#e7d6a9", "#a6ba8e", "#0c463c", "#051c19"],
+  paper: ["#dcbaaa", "#b26855", "#ece5d7", "#d3ccc0", "#9c9183", "#9a3b26"],
+  rose: ["#c4a7e7", "#31748f", "#ebbcba", "#908caa", "#26233a", "#191724"],
+};
+
+function pageTheme() {
+  const m = document.documentElement.className.match(/\btheme-(\w+)/);
+  return m && THEMES[m[1]] ? m[1] : "green";
+}
+
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 const shader = (() => {
   const bgCanvas = document.getElementById("bg-shader");
@@ -391,6 +396,7 @@ const shader = (() => {
     "uniform vec2 uOrigin;",
     "uniform float uBand;",
     "uniform float uScale;",
+    "uniform vec3 uC1, uC2, uC3, uC4, uC5, uC6;",
     "",
   ].join("\n");
 
@@ -437,6 +443,7 @@ const shader = (() => {
       uOrigin: at("uOrigin"),
       uBand: at("uBand"),
       uScale: at("uScale"),
+      uC: ["uC1", "uC2", "uC3", "uC4", "uC5", "uC6"].map(at),
     };
   }
 
@@ -472,9 +479,31 @@ const shader = (() => {
     mouse[1] = 1.0 - (e.clientY - view.top) / view.height;
   });
 
+  // The colours ease from one theme to the next when the page changes, so the background
+  // turns rather than cuts.
+  let colours = THEMES[pageTheme()].map(rgb);
+  let from = colours;
+  let to = colours;
+  let turnStart = 0;
+  const TURN = 900;
+
+  function setTheme(name) {
+    const next = (THEMES[name] || THEMES.green).map(rgb);
+    from = colours;
+    to = next;
+    turnStart = reduceMotion ? -TURN : performance.now();
+  }
+
+  function setColours(prog) {
+    prog.uC.forEach((loc, i) => prog.gl.uniform3fv(loc, colours[i]));
+  }
+
   const start = performance.now();
 
   function draw() {
+    const k = Math.min(1, (performance.now() - turnStart) / TURN);
+    const ease = k * k * (3 - 2 * k);
+    colours = from.map((c, i) => c.map((v, j) => v + (to[i][j] - v) * ease));
     const t = (performance.now() - start) / 1000;
     scale = Math.min(window.devicePixelRatio || 1, 2);
     // Sized to the canvas as laid out: it is deliberately taller than the screen, and on a
@@ -485,6 +514,7 @@ const shader = (() => {
     bg.gl.uniform1f(bg.iTime, t);
     bg.gl.uniform2f(bg.iResolution, bgCanvas.width, bgCanvas.height);
     bg.gl.uniform2f(bg.iMouse, mouse[0], mouse[1]);
+    setColours(bg);
     bg.gl.drawArrays(bg.gl.TRIANGLES, 0, 3);
 
     if (rim && rim.win.isConnected) {
@@ -504,6 +534,7 @@ const shader = (() => {
       gl.uniform2f(rim.uOrigin, (r.left - view.left) * scale, (view.bottom - r.bottom) * scale);
       gl.uniform1f(rim.uBand, band * scale);
       gl.uniform1f(rim.uScale, scale);
+      setColours(rim);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     requestAnimationFrame(draw);
@@ -522,7 +553,7 @@ const shader = (() => {
       .catch(err => console.warn("Shader load failed:", err));
   }
 
-  return { attachRim };
+  return { attachRim, setTheme };
 })();
 
 // ---------------------------------------------------------------------------
@@ -530,13 +561,21 @@ const shader = (() => {
 
 let stopReel = null;
 
+// When the tab strip scrolls (on a phone), the page's own tab is brought into view.
+function showCurrentTab() {
+  const here = document.querySelector(".tb-tab.here");
+  if (!here) return;
+  const strip = here.parentElement;
+  strip.scrollLeft = here.offsetLeft - strip.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
+}
+
 function setUpPage() {
+  showCurrentTab();
   if (stopReel) stopReel();
   stopReel = null;
   const carousel = document.getElementById("carousel");
   const track = document.getElementById("carousel-track");
   if (carousel && track) stopReel = startReel(carousel, track);
-  showShotGrids();
   showReleases();
 }
 
@@ -568,7 +607,14 @@ async function go(url, push) {
   }
   document.querySelector("main").replaceWith(document.adoptNode(main));
   document.title = next.title;
+  document.documentElement.className = next.documentElement.className;
   document.body.className = next.body.className;
+  for (const name of ["theme-color", "color-scheme"]) {
+    const was = document.querySelector(`meta[name="${name}"]`);
+    const now = next.querySelector(`meta[name="${name}"]`);
+    if (was && now) was.content = now.content;
+  }
+  shader.setTheme(pageTheme());
   if (push) history.pushState(null, "", url.href);
   setUpPage();
   shader.attachRim();

@@ -15,8 +15,8 @@
         <main class="docs-main">
             <section class="window" id="window">
                 <div class="titlebar">
-                    <a href="./" class="tb-home"><img class="tb-logo" src="helide.svg" alt="Helide" /></a>
-                    <nav class="tb-tabs" aria-label="Pages"><a class="tb-tab" href="./">helide</a><a class="tb-tab" href="web.html">web</a><a class="tb-tab" href="hxgo.html">hxgo</a><a class="tb-tab here" href="docs.html">docs</a></nav>
+                    <a href="./" class="tb-home"><svg class="tb-logo" viewBox="0 0 512 512" role="img" aria-label="Helide"><rect class="mark-bg" width="512" height="512"/><rect class="mark-frame" x="12" y="12" width="488" height="488" stroke-width="24"/><g transform="translate(256, 256) rotate(-45) scale(16)"><path class="mark-ink" fill-rule="evenodd" clip-rule="evenodd" transform="translate(-12, -12)" d="M16.75 11.482V1h2.5v3.75H23v2.5h-3.75v5.268l-.366.366l-6 6l-.366.366H8.5v-2.5h2.982l1.75-1.75L9 10.768l-1.75 1.75V23h-2.5v-3.75H1v-2.5h3.75v-5.268l.366-.366l6-6l.366-.366H15.5v2.5h-2.982L10.768 9L15 13.232z"/></g></svg></a>
+                    <nav class="tb-tabs" aria-label="Pages"><a class="tb-tab" href="./">helide</a><a class="tb-tab" href="web.html">helide-web</a><a class="tb-tab" href="hxgo.html">hxgo</a><a class="tb-tab here" href="docs.html">docs</a><a class="tb-tab" href="windows.html">helide for windows</a></nav>
                     <span class="lights" aria-hidden="true">
                         <i class="light light-min"></i>
                         <i class="light light-max"></i>
@@ -39,6 +39,7 @@
                         <a href="#preview">markdown preview</a>
                         <a href="#models">model commands</a>
                         <a href="#scripting">scripting</a>
+                        <a href="#web">helide-web</a>
                         <a href="#files">where things live</a>
                         <a href="./" class="nav-back">← home</a>
                     </nav>
@@ -56,8 +57,8 @@
                             <a href="https://github.com/ujjwalvivek/helide-rs/releases/latest">the latest release</a>, unpack it anywhere and run the
                             <code>hx</code> inside. It finds the <code>runtime</code> folder next to it. Linux x86_64 only for now.
                         </p>
-                        <pre class="code">tar xf helide-v0.1.0-x86_64-linux.tar.xz
-./helide-v0.1.0-x86_64-linux/hx .</pre>
+                        <pre class="code">tar xf helide-v0.2.17-x86_64-linux.tar.xz
+./helide-v0.2.17-x86_64-linux/hx .</pre>
                         <p><strong>From source</strong>, with Rust installed:</p>
                         <pre class="code">git clone https://github.com/ujjwalvivek/helide-rs
 cd helide-rs
@@ -220,6 +221,37 @@ hx --grammar fetch &amp;&amp; hx --grammar build</pre>
                             <tr><td><code>hx msg status</code></td><td>Mode, focused file, cursor, selection and open buffers</td></tr>
                             <tr><td><code>hx msg lsp</code>, <code>hx msg diagnostics [file]</code></td><td>Language servers; diagnostics</td></tr>
                         </table>
+
+                        <h2 id="web">helide-web</h2>
+                        <p>
+                            helide in Safari on the iPad. It runs on a Linux machine you own, next to your code, and the iPad reaches it over
+                            your own network, such as Tailscale. ttyd serves the page and dtach keeps one hx running between visits, so
+                            closing the tab or the iPad sleeping loses nothing. Keep it off the open internet: the page is a shell on that machine.
+                        </p>
+                        <p>
+                            The server needs helide's <code>hx</code>, <a href="https://github.com/tsl0922/ttyd">ttyd</a> 1.7.7, dtach and
+                            python3 on its PATH. Building the page needs python3 with fontTools and Monaspice Nerd Font. From the helide repo:
+                        </p>
+                        <pre class="code">cd helide-web
+./build.sh
+mkdir -p ~/.local/share/helide-web/app ~/.config/helix/themes ~/.config/systemd/user
+cp -r dist deploy/run.sh deploy/attach.sh deploy/assets-server.py deploy/helix-web.toml ~/.local/share/helide-web/app/
+cp themes/web-paper.toml ~/.config/helix/themes/
+cp deploy/helide-web.service ~/.config/systemd/user/
+systemctl --user daemon-reload &amp;&amp; systemctl --user enable --now helide-web</pre>
+                        <p>Then serve it on the tailnet, open it in Safari and add it to the home screen:</p>
+                        <pre class="code">tailscale serve --bg --https=8445 http://127.0.0.1:7682
+tailscale serve --bg --https=8445 --set-path=/assets http://127.0.0.1:7689/</pre>
+                        <table>
+                            <tr><td><code>~/.config/helide-web/env</code></td><td>Settings, one per line: <code>HELIDE_ROOT</code> (the folder hx opens, your home by default), <code>HELIDE_PORT</code>, <code>HELIDE_ASSETS_PORT</code>, <code>HELIDE_SOCK</code></td></tr>
+                            <tr><td><kbd>Ctrl+1</kbd> to <kbd>Ctrl+5</kbd></td><td>The same panels as on the desk</td></tr>
+                            <tr><td><kbd>Cmd+.</kbd></td><td>Escape. Caps Lock can be mapped to Escape in the iPad's keyboard settings</td></tr>
+                            <tr><td>paste an image</td><td>Uploads it to the server and pastes its path at the cursor</td></tr>
+                        </table>
+                        <p>
+                            For the phone there is <a href="hxgo.html">hxgo</a>, a separate editor on the same server; its setup is in
+                            <a href="https://github.com/ujjwalvivek/hxgo">its repo</a>.
+                        </p>
 
                         <h2 id="files">where things live</h2>
                         <table>
