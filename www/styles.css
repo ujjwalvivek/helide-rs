@@ -854,14 +854,19 @@ kbd {
     margin-bottom: 6px;
 }
 
-.first-shots {
+/* Screenshots in a grid, on the pages without the reel. Phone shots are portrait. */
+.shot-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     margin: 4px 0 8px;
 }
 
-.first-shots button {
+.shot-grid.portrait {
+    grid-template-columns: repeat(6, 1fr);
+}
+
+.shot-grid button {
     padding: 0;
     border: 1px solid var(--surface0);
     background: var(--mantle);
@@ -869,16 +874,54 @@ kbd {
     transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.first-shots button:hover {
+.shot-grid button:hover {
     border-color: var(--primary);
     transform: translateY(-2px);
 }
 
-.first-shots img {
+.shot-grid img {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
+}
+
+.shot-grid.tablet img {
+    aspect-ratio: 1180 / 820;
+}
+
+.shot-grid.portrait img {
+    aspect-ratio: 585 / 1266;
+}
+
+@media (max-width: 720px) {
+    .shot-grid.portrait {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* The same workspace on each screen: a small table on the landing page. */
+.places {
+    margin: 4px 0 0;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--body);
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.places a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.places a:hover {
+    color: var(--primary-soft);
+}
+
+.places .dim {
+    font-size: inherit;
 }
 
 @media (max-width: 720px) {

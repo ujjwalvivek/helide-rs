@@ -1,10 +1,10 @@
-// The site is three pages that share one window: helide, docs, and helide for windows. The
+// The site is pages that share one window: helide, web, hxgo, docs, and the first helide. The
 // tabs swap what is inside the window without reloading, so the background shader keeps
 // running and never drops to black between pages. Each page still loads on its own when
 // opened directly.
 
 // ---------------------------------------------------------------------------
-// Releases: both Helides fetch their latest one, once per visit. Without the API (offline,
+// Releases: helide, hxgo and the first Helide fetch their latest one, once per visit. Without the API (offline,
 // rate-limited) the links keep pointing at the releases pages and the written versions stay.
 
 const releases = {};
@@ -29,13 +29,23 @@ function showReleases() {
     .then(release => {
       const tag = release.tag_name || "";
       if (tag) document.querySelectorAll(".js-version").forEach(el => (el.textContent = tag));
-      // The plain Linux build; the -otari one is the hackathon twin.
-      const asset = (release.assets || []).find(
-        a => a.name.endsWith("-x86_64-linux.tar.xz") && !a.name.includes("-otari"),
-      );
+      const asset = (release.assets || []).find(a => a.name.endsWith("-x86_64-linux.tar.xz"));
       const link = document.getElementById("download");
       if (asset && link) link.href = asset.browser_download_url;
       const sizeEl = document.querySelector(".js-size");
+      const size = asset && formatSize(asset.size);
+      if (size && sizeEl) sizeEl.textContent = size;
+    })
+    .catch(() => {});
+
+  latest("ujjwalvivek/hxgo")
+    .then(release => {
+      const tag = release.tag_name || "";
+      if (tag) document.querySelectorAll(".js-hxgo-version").forEach(el => (el.textContent = tag));
+      const asset = (release.assets || []).find(a => a.name === "hxgo-linux-x86_64");
+      const link = document.getElementById("hxgo-download");
+      if (asset && link) link.href = asset.browser_download_url;
+      const sizeEl = document.querySelector(".js-hxgo-size");
       const size = asset && formatSize(asset.size);
       if (size && sizeEl) sizeEl.textContent = size;
     })
@@ -68,14 +78,39 @@ const SHOTS = [
 const shotThumb = id => "images/thumbnails/" + id + "-640x360.webp";
 const shotFull = id => "images/webp/" + id + "-1920x1080.webp";
 
-// The first Helide's, on its own page.
-const FIRST_SHOTS = [
-  { id: "workspace", label: "workspace" },
-  { id: "filetree", label: "file tree" },
-  { id: "zen", label: "zen mode" },
-];
-const firstThumb = id => "images/windows/" + id + "-640x360.webp";
-const firstFull = id => "images/windows/" + id + "-1920x1080.webp";
+// The other pages show theirs in a grid: <div class="shot-grid" data-shots="name">.
+const SHOT_SETS = {
+  first: {
+    shots: [
+      { id: "workspace", label: "workspace" },
+      { id: "filetree", label: "file tree" },
+      { id: "zen", label: "zen mode" },
+    ],
+    thumb: id => "images/windows/" + id + "-640x360.webp",
+    full: id => "images/windows/" + id + "-1920x1080.webp",
+  },
+  web: {
+    shots: [
+      { id: "workspace", label: "file tree" },
+      { id: "git", label: "git panel" },
+      { id: "terminal", label: "terminal" },
+    ],
+    thumb: id => "images/web/" + id + "-thumb.webp",
+    full: id => "images/web/" + id + "-full.webp",
+  },
+  hxgo: {
+    shots: [
+      { id: "editor", label: "two-thumb pad" },
+      { id: "search-text", label: "search" },
+      { id: "hunks", label: "git hunks" },
+      { id: "terminal", label: "terminal" },
+      { id: "agent-sessions", label: "agent sessions" },
+      { id: "preview", label: "markdown preview" },
+    ],
+    thumb: id => "images/hxgo/" + id + "-296x640.webp",
+    full: id => "images/hxgo/" + id + "-585x1266.webp",
+  },
+};
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -312,18 +347,20 @@ function startReel(carousel, track) {
   };
 }
 
-function showFirstShots() {
-  const box = document.getElementById("first-shots");
-  if (!box) return;
-  FIRST_SHOTS.forEach((shot, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const img = document.createElement("img");
-    img.src = firstThumb(shot.id);
-    img.alt = shot.label;
-    btn.appendChild(img);
-    btn.addEventListener("click", () => viewer.open(FIRST_SHOTS, firstFull, i));
-    box.appendChild(btn);
+function showShotGrids() {
+  document.querySelectorAll(".shot-grid[data-shots]").forEach(box => {
+    const set = SHOT_SETS[box.dataset.shots];
+    if (!set || box.childElementCount) return;
+    set.shots.forEach((shot, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const img = document.createElement("img");
+      img.src = set.thumb(shot.id);
+      img.alt = shot.label;
+      btn.appendChild(img);
+      btn.addEventListener("click", () => viewer.open(set.shots, set.full, i));
+      box.appendChild(btn);
+    });
   });
 }
 
@@ -499,13 +536,13 @@ function setUpPage() {
   const carousel = document.getElementById("carousel");
   const track = document.getElementById("carousel-track");
   if (carousel && track) stopReel = startReel(carousel, track);
-  showFirstShots();
+  showShotGrids();
   showReleases();
 }
 
 // Tabs and other links between the pages swap the window in place. Anything else (other
 // sites, new tabs, modified clicks) is left to the browser.
-const PAGES = ["", "index.html", "docs.html", "windows.html"];
+const PAGES = ["", "index.html", "web.html", "hxgo.html", "docs.html", "windows.html"];
 
 function pageOf(url) {
   if (url.origin !== location.origin) return null;
