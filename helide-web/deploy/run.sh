@@ -3,9 +3,17 @@
 # additions, dist/index.html) and runs attach.sh for every visit.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-# Settings (HELIDE_ROOT, HELIDE_PORT, HELIDE_ASSETS_PORT, HELIDE_SOCK) can sit in this file.
+# Settings (HELIDE_ROOT, HELIDE_PORT, HELIDE_ASSETS_PORT, HELIDE_SOCK) can sit in this file, one
+# NAME=value a line. One already set in the environment wins, so a test copy can run beside it.
 env_file="${XDG_CONFIG_HOME:-$HOME/.config}/helide-web/env"
-if [ -f "$env_file" ]; then set -a; . "$env_file"; set +a; fi
+if [ -f "$env_file" ]; then
+  while IFS='=' read -r name value; do
+    case "$name" in
+      HELIDE_ROOT|HELIDE_PORT|HELIDE_ASSETS_PORT|HELIDE_SOCK)
+        [ -n "${!name:-}" ] || export "$name=${value/#\~/$HOME}" ;;
+    esac
+  done < "$env_file"
+fi
 code="${HELIDE_ROOT:-$HOME}"
 export HELIDE_ROOT="$code"
 export COLORTERM=truecolor
